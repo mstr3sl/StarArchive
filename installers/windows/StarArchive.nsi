@@ -1,4 +1,7 @@
 Unicode true
+!ifdef SIGN_COMMAND
+ !uninstfinalize '${SIGN_COMMAND} "%1"' = 0
+!endif
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"

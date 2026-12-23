@@ -8,3 +8,9 @@ fuzz/corpus/
 *.pdb
 .DS_Store
 
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+release-test/

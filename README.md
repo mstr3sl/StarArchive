@@ -123,3 +123,11 @@ Coverage-guided fuzzing is configured for Linux with nightly Rust and cargo-fuzz
 * Signing, notarization, production license selection, complete third-party review, independent security assessment, and a full multi-platform test pass remain outstanding. The included LICENSE is provisional for evaluation, with rights retained by the owner. NOTICES.txt captures the Windows dependency inventory and available notices.
 
 
+
+## Windows signing
+
+The standard build is unsigned. For local test packages, supply a code-signing certificate thumbprint from the current user's Personal certificate store. Use a separate output directory. The private key stays in the signing provider. The script signs staged copies of the two application executables, the NSIS uninstaller and the completed installer. The portable package contains the signed executables.
+
+    .\installers\windows\package.ps1 -NSIS "C:\Program Files (x86)\NSIS\makensis.exe" -Out .\release-test -SignThumbprint $thumbprint -TestOnly
+
+TestOnly permits a self-signed certificate with an untrusted root on English Windows. Verify the output independently. A test signature does not establish public trust. Do not install the certificate as a trusted root. For a verified publisher, use the appropriate trusted provider, omit TestOnly and configure a trusted timestamping service before distribution. This script does not timestamp signatures. Never commit signing keys, credentials or certificates.
