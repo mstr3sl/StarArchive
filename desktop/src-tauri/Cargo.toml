@@ -1,0 +1,17 @@
+[package]
+name="stararchive"
+version="0.2.0"
+edition="2021"
+[dependencies]
+anyhow.workspace=true
+star-core.workspace=true
+
+tauri="2"
+tauri-plugin-dialog="2"
+[build-dependencies]
+tauri-build="2"
+
+
+[features]
+default=["custom-protocol"]
+custom-protocol=["tauri/custom-protocol"]

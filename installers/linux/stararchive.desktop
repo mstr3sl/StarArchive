@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=StarArchive
+Comment=Compress. Encrypt. Protect.
+Icon=stararchive
+Exec=stararchive %f
+Terminal=false
+Categories=Utility;Archiving;
+MimeType=application/x-stararchive;
+

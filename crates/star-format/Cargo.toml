@@ -1,0 +1,9 @@
+[package]
+name="star-format"
+version="0.2.0"
+edition="2021"
+[dependencies]
+anyhow.workspace=true
+serde.workspace=true
+serde_json.workspace=true
+star-crypto.workspace=true

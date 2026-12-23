@@ -1,0 +1,13 @@
+[package]
+name="star-cli"
+version="0.2.0"
+edition="2021"
+[dependencies]
+anyhow.workspace=true
+star-core.workspace=true
+clap={version="4",features=["derive"]}
+rpassword="7"
+zeroize.workspace=true
+[[bin]]
+name="star"
+path="src/main.rs"

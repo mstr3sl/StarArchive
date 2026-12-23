@@ -1,0 +1,10 @@
+[package]
+name="star-compression"
+version="0.2.0"
+edition="2021"
+[dependencies]
+anyhow.workspace=true
+zstd="0.13"
+lzma-rust2="0.13"
+lz4_flex="0.12"
+flate2="1"

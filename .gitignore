@@ -1,0 +1,10 @@
+target/
+release/
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/gen/
+fuzz/artifacts/
+fuzz/corpus/
+*.pdb
+.DS_Store
+

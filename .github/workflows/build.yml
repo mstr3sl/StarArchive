@@ -1,0 +1,91 @@
+name: Archive tests and desktop packages
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  produce:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --release -p star-core -p star-compression -- --include-ignored
+      - run: cargo build --locked --release -p star-cli
+      - run: python tests/exchange.py produce exchange
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exchange-${{ matrix.os }}
+          path: exchange/*.star
+  package:
+    needs: produce
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          path: exchange
+          pattern: exchange-*
+          merge-multiple: true
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libfuse2 rpm
+      - run: cargo build --locked --release -p star-cli
+      - run: python tests/exchange.py consume exchange
+      - run: npm ci
+        working-directory: desktop
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm --prefix desktop run build
+          if ($LASTEXITCODE) {exit 1}
+          cargo build --locked --release -p stararchive
+          if ($LASTEXITCODE) {exit 1}
+          choco install nsis -y --no-progress
+          ./installers/windows/package.ps1 -NSIS "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          ./tests/installer.ps1 -Setup release/StarArchive-Setup-x64.exe
+      - if: runner.os == 'macOS'
+        working-directory: desktop
+        run: npm run tauri build -- --bundles app,dmg
+      - if: runner.os == 'Linux'
+        working-directory: desktop
+        run: npm run tauri build -- --bundles deb,rpm,appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StarArchive-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            release/*
+            target/release/star
+            target/release/star.exe
+            target/release/bundle/dmg/*.dmg
+            target/release/bundle/deb/*.deb
+            target/release/bundle/rpm/*.rpm
+            target/release/bundle/appimage/*.AppImage
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - run: cargo fuzz run index -- -max_total_time=45 -max_len=65536
+      - run: cargo fuzz run extract -- -max_total_time=45 -max_len=4096
+
+
